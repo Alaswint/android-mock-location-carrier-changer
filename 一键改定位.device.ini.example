@@ -1,0 +1,9 @@
+# 示例配置：复制本文件为「一键改定位.device.ini」后按需修改；
+# 更推荐直接运行脚本，用 USB 首次绑定自动生成（SERIAL 会自动填入你的设备）。
+# MODEL / SERIAL 请勿手填错误的假值，否则身份校验会拒绝执行。
+MODEL=YOUR_MODEL
+SERIAL=XXXXXXXXXXXXXXXX
+CARRIER_COUNTRY=中国台湾
+CARRIER_NAME=中华电信
+CARRIER_ISO=tw
+LANG=zh-CN
