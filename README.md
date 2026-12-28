@@ -22,11 +22,16 @@ Windows 批处理工具：通过 ADB 连接本人 Android 手机，完成 **模�
 | 文件 | 说明 |
 |---|---|
 | `一键改定位.bat` | 主程序（Windows 批处理，GBK/CP936 编码，双击运行） |
+| `setup_adb.ps1` | 没找到 ADB 且选择 `D` 时，从 Google 下载 Platform-Tools、解压并验证 `adb version` |
 | `nrfr_auto.sh` | 设备端自动化脚本（**必须与 bat 同目录**，每次 `adb push` 到 `/data/local/tmp/` 执行） |
+| `nrfr.apk` | Nrfr v1.0.6 安装包；改运营商时若设备未安装，会通过 ADB 自动安装并核验包名 |
 | `一键改定位.device.ini` | 运行后生成：绑定设备、运营商目标、语言、`ADB_PATH` 等 |
 | `一键改定位.device.ini.example` | 示例配置（占位值，勿直接当真实配置用） |
+| `LICENSE-Nrfr-Apache-2.0.txt` | Nrfr 上游 Apache-2.0 许可文本 |
+| `.gitignore` | 排除本地设备配置和临时文件 |
+| `SHA256SUMS.txt` | 发布文件的 SHA256 校验值；不包含本地 `.device.ini` |
 
-配套设备端应用（需自行安装）：**Shizuku**（脚本会通过 ADB 自动启动服务，改卡时需已授权 Nrfr）、**Nrfr**（`com.github.nrfr`，实测 v1.0.6，版本差异可能影响界面自动化）。
+配套设备端应用：**Shizuku** 需自行安装、启动并授权 Nrfr；**Nrfr**（`com.github.nrfr`，随包 v1.0.6）在改运营商前会自动检测，缺失时通过 ADB 安装同目录 `nrfr.apk`。安装失败会中止改卡并显示 ADB 错误。
 
 ## 环境要求
 
@@ -36,14 +41,14 @@ Windows 批处理工具：通过 ADB 连接本人 Android 手机，完成 **模�
   1. 配置文件 `ADB_PATH`
   2. 脚本同目录：`adb.exe` / `platform-tools\adb.exe` / `ADB\platform-tools\adb.exe`
   3. 系统 `PATH`（`where adb` 第一个）
-  4. `%LOCALAPPDATA%\Android\Sdk\platform-tools`、`%USERPROFILE%\platform-tools`、`%USERPROFILE%\Downloads\platform-tools`、`C:\platform-tools`、`C:\Android\platform-tools`
+  4. `%LOCALAPPDATA%\Android\Sdk\platform-tools`、`%USERPROFILE%\platform-tools`、`%USERPROFILE%\Downloads\platform-tools`、`%LOCALAPPDATA%\EasyMockLocator\platform-tools`、`C:\platform-tools`、`C:\Android\platform-tools`
   5. 桌面通配兜底（`桌面\*\ADB\platform-tools\adb.exe`，取第一个命中）
-  - 全部找不到时：把 `adb.exe` 拖进窗口回车，或粘贴 `adb.exe` / `platform-tools` 文件夹路径（验证通过后写回 `ADB_PATH`）；直接回车退出并给出 Google 官方下载页 `https://developer.android.com/tools/releases/platform-tools`（脚本不会自动下载/执行任何文件）。
+  - 全部找不到时：按 `D` 可从 Google 官方地址 `https://dl.google.com/android/repository/platform-tools-latest-windows.zip` 下载到 `%LOCALAPPDATA%\EasyMockLocator\platform-tools`，解压后运行 `adb version` 验证并写回 `ADB_PATH`；按 `M` 可粘贴已有 ADB 路径，直接回车退出。下载仅在用户选择 `D` 后发生，脚本不会上传设备数据。
 - **编码说明**：bat 为 GBK(CP936)，面向中文 Windows；非中文系统区域设置下中文界面可能乱码，请把「非 Unicode 程序的语言」设为中文(简体，中国) 或将控制台代码页切到 936。
 
 ## 快速开始
 
-1. 将 `一键改定位.bat` 与 `nrfr_auto.sh` 放在同一目录（如 `桌面\一键改定位\`）。
+1. 将 `一键改定位.bat`、`nrfr_auto.sh`、`nrfr.apk` 与 `setup_adb.ps1` 放在同一目录（如 `桌面\一键改定位\`）。
 2. 数据线连接手机，确认 USB 调试已授权。
 3. 双击 `一键改定位.bat`；无 `.device.ini` 时会走首次绑定：只读取 **USB** 设备，显示型号与打码序列号（如 `****1234`），输入 `Y` 确认后写配置。
 4. 菜单操作完成后短暂停顿并**自动回到主菜单**；只有选 `[9]` 才退出（命令行带参数运行则执行完即退出）。
@@ -70,7 +75,7 @@ Windows 批处理工具：通过 ADB 连接本人 Android 手机，完成 **模�
 ### 改卡前预检
 
 选 `[4]` 应用或 `[6]` 改卡、CLI `carrier` 前，脚本依次检查并**直接报出缺失项**：
-1. 手机已安装 Nrfr（`pm list packages com.github.nrfr`）
+1. 手机已安装 Nrfr（`pm list packages com.github.nrfr`）；未安装时脚本自动安装同目录 `nrfr.apk`，并确认包名后继续
 2. Shizuku 服务运行中（`pidof shizuku_server`）
 3. 屏幕已唤醒且未锁屏（`mDreamingLockscreen` / `mShowingLockscreen`）
 
@@ -129,7 +134,7 @@ ADB_PATH=C:\path\to\platform-tools\adb.exe
 | 模拟定位失效 | 通常因重启手机/定位服务；重跑 `[1]`/`[2]`/`[B]`；拔插线/重启 adb 一般不影响 |
 | 还原真实定位 | 菜单 `[3]` 或 CLI `restore`；后台运行先 `[S]` |
 | 运营商异常 | `[5]` / `carrier-restore`；若 `sim_alpha` 未变可开关飞行模式或重启；必要时检查 APN/数据 |
-| 找不到 adb | 依上面顺序自动查找；全失败时按提示拖入/粘贴路径，或到 Google 官方页下载 platform-tools |
+| 找不到 adb | 依次自动查找；仍未找到时按 `D` 下载官方 Platform-Tools，或按 `M` 手动指定路径 |
 | 改卡失败 | 看预检提示缺 Nrfr / Shizuku / 解锁；确认国家名与运营商名在 Nrfr 列表正确；期间不要动手机 |
 | watch 无法用 stop/q | 可能 PowerShell 监听被拦截，脚本会提示并自动退回「任意键停止」 |
 | 多语言 | 菜单 `[L]` 切换，立即生效并记忆；非中文系统编码限制见「环境要求」 |
@@ -137,9 +142,10 @@ ADB_PATH=C:\path\to\platform-tools\adb.exe
 
 ## 开源与许可
 
-- **MIT License**（见 `LICENSE`）：可自由使用、修改、再分发，请保留版权与许可声明。
-- **请勿提交** `一键改定位.device.ini`（含真实序列号），`.gitignore` 已排除 `*.device.ini`（保留 `.example`）、`*.tmp`、`*.log`、`*.bak`、`tmp/`。
-- 本工具仅做本机 ADB/UI 自动化，无联网上报；使用前请阅读「使用警告」，合规与账号风险由使用者自行承担。
+- 本仓库主程序采用 **MIT License**（见 `LICENSE`），再分发时请保留版权与许可声明。
+- 随包 `nrfr.apk` 是第三方 APK，包名 `com.github.nrfr`、版本 `1.0.6`；该二进制不由本仓库构建，也不受本仓库 MIT License 覆盖。Nrfr 上游仓库标注 Apache-2.0，许可文本见 `LICENSE-Nrfr-Apache-2.0.txt`；项目地址：[Ackites/Nrfr](https://github.com/Ackites/Nrfr)。当前 APK 的具体构建来源未绑定到仓库 tag/commit，发布者应核对 APK 来源与许可。
+- `SHA256SUMS.txt` 列出发布文件的 SHA256，不包含本机 `.device.ini`。**不要提交** `一键改定位.device.ini`（含真实序列号）；`.gitignore` 已排除 `*.device.ini`（保留 `.example`）、`*.tmp`、`*.log`、`*.bak`、`tmp/`。
+- 本工具不上传设备数据；用户选择 `D` 时会从 Google 下载 Platform-Tools。使用前请阅读「使用警告」，合规与账号风险由使用者自行承担。
 
 ## 语言与系统编码
 

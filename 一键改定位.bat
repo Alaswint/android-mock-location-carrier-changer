@@ -3,7 +3,7 @@ setlocal EnableExtensions EnableDelayedExpansion
 
 
 rem ============================================================
-rem  V5: 设备绑定外置到配置文件 一键改定位.device.ini (与脚本同目录)
+rem  V6: 设备绑定外置到配置文件 一键改定位.device.ini (与脚本同目录)
 rem   * 不再写死型号/序列号; 配置文件内容: MODEL=...  与 SERIAL=... 两行
 rem   * 无配置时只允许 USB 设备绑定(读 getprop 显示后 Y/N 确认), 不自动绑定无线/mDNS 设备
 rem   * 已绑定时每次按配置校验; 无线第二轮逐个尝试也必须过型号+序列号校验, 不符 disconnect
@@ -640,9 +640,9 @@ set "S_en_M_BIND_TITLE=  Device binding (USB only; wireless/mDNS devices are nev
 
 goto :helpers_done
 
-set "S_zhCN_M_ADB_NEED=[x] 未找到 adb.exe。请把 adb.exe 拖入本窗口后回车，或粘贴 adb.exe / platform-tools 文件夹路径："
-set "S_zhTW_M_ADB_NEED=[x] 未找到 adb.exe。請把 adb.exe 拖入本窗口後回車，或粘貼 adb.exe / platform-tools 檔案夹路径："
-set "S_en_M_ADB_NEED=[x] adb.exe not found. Drag adb.exe into this window and press Enter, or paste the path to adb.exe / platform-tools folder:"
+set "S_zhCN_M_ADB_NEED=[x] 未找到可用的 adb.exe。"
+set "S_zhTW_M_ADB_NEED=[x] 找不到可用的 adb.exe。"
+set "S_en_M_ADB_NEED=[x] No usable adb.exe was found."
 
 set "S_zhCN_M_ADB_BAD=[x] 该路径无效或 adb version 验证失败，请重新输入（直接回车退出）。"
 set "S_zhTW_M_ADB_BAD=[x] 該路径無效或 adb version 驗證失敗，請重新輸入（直接回車退出）。"
@@ -652,9 +652,24 @@ set "S_zhCN_M_ADB_SAVED=[OK] 已找到有效 adb 并写入配置 ADB_PATH: {1}"
 set "S_zhTW_M_ADB_SAVED=[OK] 已找到有效 adb 並寫入設定 ADB_PATH: {1}"
 set "S_en_M_ADB_SAVED=[OK] Valid adb found and saved to config ADB_PATH: {1}"
 
-set "S_zhCN_M_ADB_DL=未输入路径, 已退出。可手动下载 Google 官方 platform-tools: https://developer.android.com/tools/releases/platform-tools （本脚本不会自动下载/执行任何文件）"
-set "S_zhTW_M_ADB_DL=未輸入路径, 已退出。可手動下載 Google 官方 platform-tools: https://developer.android.com/tools/releases/platform-tools （本腳本不會自動下載/執行任何檔案）"
-set "S_en_M_ADB_DL=No path entered; exiting. Download official platform-tools manually: https://developer.android.com/tools/releases/platform-tools (this script never downloads or executes anything automatically)"
+set "S_zhCN_M_ADB_DL=已取消 ADB 设置。可从 Google 官方页获取 Platform-Tools：https://developer.android.com/tools/releases/platform-tools"
+set "S_zhTW_M_ADB_DL=已取消 ADB 設定。可從 Google 官方頁取得 Platform-Tools：https://developer.android.com/tools/releases/platform-tools"
+set "S_en_M_ADB_DL=ADB setup cancelled. Platform-Tools are available at https://developer.android.com/tools/releases/platform-tools"
+set "S_zhCN_M_ADB_SETUP=没有找到 ADB。按 D 自动从 Google 下载，按 M 手动指定已有 ADB，直接回车退出："
+set "S_zhTW_M_ADB_SETUP=找不到 ADB。按 D 自動從 Google 下載，按 M 手動指定現有 ADB，直接按 Enter 離開："
+set "S_en_M_ADB_SETUP=ADB was not found. Press D to download it from Google, M to select an existing copy, or Enter to exit:"
+set "S_zhCN_M_ADB_DL_START=[*] 正在从 Google 下载 Platform-Tools..."
+set "S_zhTW_M_ADB_DL_START=[*] 正在從 Google 下載 Platform-Tools..."
+set "S_en_M_ADB_DL_START=[*] Downloading Platform-Tools from Google..."
+set "S_zhCN_M_ADB_DL_FAIL=[x] ADB 下载或验证失败；可重试，或按 M 手动指定已有 Platform-Tools。"
+set "S_zhTW_M_ADB_DL_FAIL=[x] ADB 下載或驗證失敗；可重試，或按 M 手動指定現有 Platform-Tools。"
+set "S_en_M_ADB_DL_FAIL=[x] ADB download or validation failed; retry or press M to select an existing Platform-Tools folder."
+set "S_zhCN_M_ADB_DL_OK=[OK] ADB 已下载并验证：{1}"
+set "S_zhTW_M_ADB_DL_OK=[OK] ADB 已下載並驗證：{1}"
+set "S_en_M_ADB_DL_OK=[OK] ADB downloaded and validated: {1}"
+set "S_zhCN_P010=输入 D 下载 / M 手动指定 / 回车退出: "
+set "S_zhTW_P010=輸入 D 下載 / M 手動指定 / Enter 離開: "
+set "S_en_P010=Enter D to download / M to select existing / Enter to exit: "
 
 set "S_zhCN_P009=请输入 adb.exe 或 platform-tools 路径 (留空退出): "
 set "S_zhTW_P009=請輸入 adb.exe 或 platform-tools 路径 (留空退出): "
@@ -679,6 +694,18 @@ set "S_en_M_PRE_SHZ=[x] Precheck failed: Shizuku service is not running; start S
 set "S_zhCN_M_PRE_LOCK=[x] 预检失败: 手机屏幕未解锁, 请点亮并解锁屏幕后重试。"
 set "S_zhTW_M_PRE_LOCK=[x] 預檢失敗: 手機屏幕未解锁, 請点亮並解锁屏幕後重試。"
 set "S_en_M_PRE_LOCK=[x] Precheck failed: phone screen is locked; wake and unlock it and retry."
+set "S_zhCN_M_NRFR_START=[*] 检测到未安装 Nrfr，正在自动安装..."
+set "S_zhTW_M_NRFR_START=[*] 偵測到未安裝 Nrfr，正在自動安裝..."
+set "S_en_M_NRFR_START=[*] Nrfr is missing; installing the bundled APK..."
+set "S_zhCN_M_NRFR_MISSING=[x] 自动安装失败：脚本目录中找不到 nrfr.apk。"
+set "S_zhTW_M_NRFR_MISSING=[x] 自動安裝失敗：腳本資料夾中找不到 nrfr.apk。"
+set "S_en_M_NRFR_MISSING=[x] Automatic install failed: nrfr.apk was not found next to the script."
+set "S_zhCN_M_NRFR_FAIL=[x] Nrfr 安装失败；请检查手机是否允许 USB 安装，并查看 ADB 输出。"
+set "S_zhTW_M_NRFR_FAIL=[x] Nrfr 安裝失敗；請檢查手機是否允許 USB 安裝，並查看 ADB 輸出。"
+set "S_en_M_NRFR_FAIL=[x] Nrfr installation failed; allow USB installs on the phone and review the ADB output."
+set "S_zhCN_M_NRFR_OK=[OK] Nrfr 已自动安装。"
+set "S_zhTW_M_NRFR_OK=[OK] Nrfr 已自動安裝。"
+set "S_en_M_NRFR_OK=[OK] Nrfr installed successfully."
 
 set "S_zhCN_M_WATCH_FB=[!] 输入监听不可用 (可能被安全软件/组策略拦截), 已退回任意键停止模式: 按任意键即停止并恢复真实定位。"
 set "S_zhTW_M_WATCH_FB=[!] 輸入监聽不可用 (可能被安全軟件/組策略拦截), 已退回任意鍵停止模式: 按任意鍵即停止並還原真實定位。"
@@ -1325,6 +1352,7 @@ if not defined ADB for /f "delims=" %%P in ('where adb 2^>nul') do if not define
 if not defined ADB call :try_adb_file "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe"
 if not defined ADB call :try_adb_file "%USERPROFILE%\platform-tools\adb.exe"
 if not defined ADB call :try_adb_file "%USERPROFILE%\Downloads\platform-tools\adb.exe"
+if not defined ADB call :try_adb_file "%LOCALAPPDATA%\EasyMockLocator\platform-tools\adb.exe"
 if not defined ADB call :try_adb_file "C:\platform-tools\adb.exe"
 if not defined ADB call :try_adb_file "C:\Android\platform-tools\adb.exe"
 if not defined ADB for /d %%D in ("%USERPROFILE%\Desktop\*") do if not defined ADB if exist "%%~fD\ADB\platform-tools\adb.exe" call :try_adb_file "%%~fD\ADB\platform-tools\adb.exe"
@@ -1357,6 +1385,28 @@ exit /b 0
 
 :ask_adb_manual
 call :say M_ADB_NEED
+set "IN_ADB="
+call :ask IN_ADB P010
+if /i "!IN_ADB!"=="D" goto :adb_download
+if /i "!IN_ADB!"=="M" goto :ask_adb_loop
+call :say M_ADB_DL
+exit /b 0
+:adb_download
+call :say M_ADB_DL_START
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup_adb.ps1"
+if errorlevel 1 (
+  call :say M_ADB_DL_FAIL
+  exit /b 0
+)
+set "IN_ADB=%LOCALAPPDATA%\EasyMockLocator\platform-tools\adb.exe"
+call :try_adb_file "!IN_ADB!"
+if not defined ADB (
+  call :say M_ADB_DL_FAIL
+  exit /b 0
+)
+call :save_adb_only
+call :say M_ADB_DL_OK "!ADB!"
+exit /b 0
 :ask_adb_loop
 set "IN_ADB="
 call :ask IN_ADB P009
@@ -2024,12 +2074,43 @@ set "RB_NAME="
 set "RB_ISO="
 exit /b 0
 
+:ensure_nrfr
+set "NRFR_INSTALLED="
+"%ADB%" -s !SERIAL! shell "pm list packages com.github.nrfr" 2>nul | findstr /i /x "package:com.github.nrfr" >nul
+if not errorlevel 1 (
+  set "NRFR_INSTALLED=1"
+  exit /b 0
+)
+call :say M_NRFR_START
+set "NRFR_APK=%~dp0nrfr.apk"
+if not exist "!NRFR_APK!" (
+  call :say M_NRFR_MISSING
+  exit /b 0
+)
+set "NRFR_INSTALL_LOG=%TEMP%\nrfr_install_!RANDOM!_!RANDOM!.txt"
+"%ADB%" -s !SERIAL! install -r "!NRFR_APK!" > "!NRFR_INSTALL_LOG!" 2>&1
+if errorlevel 1 (
+  call :say M_NRFR_FAIL
+  if exist "!NRFR_INSTALL_LOG!" type "!NRFR_INSTALL_LOG!"
+  if exist "!NRFR_INSTALL_LOG!" del "!NRFR_INSTALL_LOG!" >nul 2>&1
+  exit /b 0
+)
+"%ADB%" -s !SERIAL! shell "pm list packages com.github.nrfr" 2>nul | findstr /i /x "package:com.github.nrfr" >nul
+if errorlevel 1 (
+  call :say M_NRFR_FAIL
+  if exist "!NRFR_INSTALL_LOG!" type "!NRFR_INSTALL_LOG!"
+  if exist "!NRFR_INSTALL_LOG!" del "!NRFR_INSTALL_LOG!" >nul 2>&1
+  exit /b 0
+)
+set "NRFR_INSTALLED=1"
+call :say M_NRFR_OK
+if exist "!NRFR_INSTALL_LOG!" del "!NRFR_INSTALL_LOG!" >nul 2>&1
+exit /b 0
 :carrier_apply_body
 set "CARRIER_FAIL="
 call :load_config
-"%ADB%" -s !SERIAL! shell "pm list packages com.github.nrfr" 2>nul | findstr /i "com.github.nrfr" >nul
-if errorlevel 1 (
-  call :say M_PRE_NRFR
+call :ensure_nrfr
+if not defined NRFR_INSTALLED (
   set "CARRIER_FAIL=1"
   exit /b 0
 )
